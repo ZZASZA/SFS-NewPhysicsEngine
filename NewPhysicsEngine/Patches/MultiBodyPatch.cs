@@ -4,7 +4,7 @@ using SFS;
 using SFS.WorldBase;
 using UnityEngine;
 
-namespace SFSRealPhysics
+namespace NewPhysicsEngine
 {
     /// <summary>
     /// Patch 2: N-body gravitational perturbation (Principia-style minimal implementation).

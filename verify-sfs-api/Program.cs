@@ -118,7 +118,26 @@ namespace VerifySfsApi
                 Check(solarPos != null, "Planet.GetSolarSystemPosition() 存在");
                 FieldInfo mass = planetType.GetField("mass");
                 Check(mass != null && mass.FieldType.Name == "Double", "Planet.mass (Double, μ) 存在");
+                FieldInfo dataF = planetType.GetField("data");
+                Check(dataF != null && dataF.FieldType.Name == "PlanetData", "Planet.data (PlanetData) 存在");
             }
+
+            // ---- per-planet heating patch dependencies ----
+            Type pdType = ac.GetType("SFS.WorldBase.PlanetData");
+            if (pdType != null)
+            {
+                Check(pdType.GetField("hasAtmospherePhysics") != null, "PlanetData.hasAtmospherePhysics 存在");
+                FieldInfo atmoPhys = pdType.GetField("atmospherePhysics");
+                Check(atmoPhys != null, "PlanetData.atmospherePhysics 存在");
+                if (atmoPhys != null)
+                {
+                    Type ap = atmoPhys.FieldType;
+                    Check(ap.GetField("density") != null, "Atmosphere_Physics.density 存在");
+                }
+            }
+            MethodInfo gtaw = aeroModule?.GetMethods(BindingFlags.Public | BindingFlags.Static)
+                .FirstOrDefault(m => m.Name == "GetTemperatureAndShockwave");
+            Check(gtaw != null, "AeroModule.GetTemperatureAndShockwave (static) 存在");
 
             // ---- 4. 多体补丁依赖 ----
             Type baseType = ac.GetType("SFS.Base");

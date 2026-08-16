@@ -6,7 +6,7 @@ using SFS.World;
 using SFS.World.Drag;
 using UnityEngine;
 
-namespace SFSRealPhysics
+namespace NewPhysicsEngine
 {
     /// <summary>
     /// FAR-style aerodynamics (Postfix additive approach - the original drag pipeline is untouched):
@@ -70,6 +70,12 @@ namespace SFSRealPhysics
                 if (Vector2.Dot(liftDir, up) < 0) liftDir = -liftDir;
                 float clNorm = (float)(clShape / clMax);                            // -1..1 normalized
                 Vector2 fLift = liftDir * (force * clNorm * LiftPeakRatio * machCl);
+
+                // lift envelope protection: never exceed 2x the ship's weight
+                // (prevents "paper plane takeoff" at extreme speed, e.g. >2 km/s)
+                float maxLift = aero.rocket.rb2d.mass * 9.8f * 2.0f;
+                if (fLift.magnitude > maxLift)
+                    fLift = fLift.normalized * maxLift;
 
                 // 2) AoA drag bonus = vanilla drag x (Cd(alpha)/Cd(0) - 1) x Mach, capped at 2x
                 //    (zero at 0 AoA -> identical to vanilla)

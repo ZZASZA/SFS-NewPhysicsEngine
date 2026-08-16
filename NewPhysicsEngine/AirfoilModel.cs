@@ -1,6 +1,6 @@
 using System;
 
-namespace SFSRealPhysics
+namespace NewPhysicsEngine
 {
     /// <summary>Aerodynamic shape category (FAR-style: polar curve selected by shape)</summary>
     public enum AirfoilType

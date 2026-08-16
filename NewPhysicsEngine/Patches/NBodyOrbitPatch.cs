@@ -7,7 +7,7 @@ using SFS.World;
 using SFS.WorldBase;
 using UnityEngine;
 
-namespace SFSRealPhysics
+namespace NewPhysicsEngine
 {
     /// <summary>
     /// N-body orbit mode v3.1 (osculating-orbit propagation + tidal perturbation Euler updates).
@@ -28,6 +28,7 @@ namespace SFSRealPhysics
         {
             public Orbit Orbit;      // osculating orbit (relative to primary)
             public double Time;      // orbit validity time
+            public double SwitchCooldownUntil;   // no primary-body switch before this time (60s cooldown)
             public bool Initialized;
         }
 
@@ -102,30 +103,36 @@ namespace SFSRealPhysics
 
                     // propagate to `time` (tidal perturbation + primary-body switch)
                     double t = st.Time;
-                    // adaptive step: normally 30s; at high warp cap to 50 substeps per frame
-                    double step = System.Math.Max(30.0, (time - t) / 50.0);
                     while (time - t > 1e-9)
                     {
-                        double h = System.Math.Min(step, time - t);
-
                         RefreshPlanetCache(t);   // planet positions once per step (shared)
 
                         Location loc = st.Orbit.GetLocation(t);
                         Planet main = loc.planet;
                         int mainIdx = IndexOfPlanet(main);
 
+                        // distance-adaptive step: small near a body (fast-changing tidal field,
+                        // e.g. lunar flyby), large in interplanetary space; capped at 50 substeps/frame
+                        double distToMain = System.Math.Sqrt(loc.position.x * loc.position.x + loc.position.y * loc.position.y);
+                        double h = System.Math.Max(5.0, System.Math.Min(300.0, distToMain / 20000.0));
+                        h = System.Math.Max(h, (time - t) / 50.0);
+                        h = System.Math.Min(h, time - t);
+
                         // ship global position/velocity
                         Double2 shipGlobal = main.GetSolarSystemPosition(t) + loc.position;
                         Double2 shipVelGlobal = loc.velocity + (mainIdx >= 0 ? PlanetGlobalVelocity(main, t) : Double2.zero);
 
-                        // nearest body -> primary switch
+                        // nearest body -> primary switch (60s cooldown to avoid L1/L2 chatter)
                         Planet nearest = main;
-                        double bestD = double.PositiveInfinity;
-                        for (int i = 0; i < _planets.Count; i++)
+                        if (t >= st.SwitchCooldownUntil)
                         {
-                            double dx = _px[i] - shipGlobal.x, dy = _py[i] - shipGlobal.y;
-                            double d = dx * dx + dy * dy;
-                            if (d < bestD) { bestD = d; nearest = _planets[i]; }
+                            double bestD = double.PositiveInfinity;
+                            for (int i = 0; i < _planets.Count; i++)
+                            {
+                                double dx = _px[i] - shipGlobal.x, dy = _py[i] - shipGlobal.y;
+                                double d = dx * dx + dy * dy;
+                                if (d < bestD) { bestD = d; nearest = _planets[i]; }
+                            }
                         }
                         if (!ReferenceEquals(nearest, main))
                         {
@@ -135,7 +142,14 @@ namespace SFSRealPhysics
                             Location sw = new Location(t, nearest, relPos, relVel);
                             bool swOk;
                             Orbit swOrbit = Orbit.TryCreateOrbit(sw, calculateTimeParameters: true, calculateEncounters: false, out swOk);
-                            if (swOk) { st.Orbit = swOrbit; loc = st.Orbit.GetLocation(t); main = nearest; mainIdx = IndexOfPlanet(main); }
+                            if (swOk)
+                            {
+                                st.Orbit = swOrbit;
+                                loc = st.Orbit.GetLocation(t);
+                                main = nearest;
+                                mainIdx = IndexOfPlanet(main);
+                                st.SwitchCooldownUntil = t + 60.0;   // 60s switch cooldown
+                            }
                         }
 
                         // tidal perturbation (relative to primary; cached planet positions)

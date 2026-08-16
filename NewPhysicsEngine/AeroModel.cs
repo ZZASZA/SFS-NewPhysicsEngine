@@ -1,6 +1,6 @@
 using System;
 
-namespace SFSRealPhysics
+namespace NewPhysicsEngine
 {
     /// <summary>
     /// Angle utilities and legacy simplified polar curves (kept for reference/compatibility).
