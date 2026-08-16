@@ -24,7 +24,7 @@ namespace NewPhysicsEngine
         public override string DisplayName => "New Physics Engine";
         public override string Author => "Hakino";
         public override string MinimumGameVersionNecessary => "1.5.11";
-        public override string ModVersion => "1.1.0";
+        public override string ModVersion => "1.2.0";
         public override string Description => "N-body gravity (Principia-style) + FAR-style aerodynamics + sqrt(rho)*v^3 heating. Zero-invasion Harmony patches.";
 
         public override void Load()
