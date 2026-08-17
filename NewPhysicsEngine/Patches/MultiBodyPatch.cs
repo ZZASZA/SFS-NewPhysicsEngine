@@ -23,7 +23,7 @@ namespace NewPhysicsEngine
         {
             try
             {
-                if (Base.planetLoader == null || Base.planetLoader.planets == null) return;
+                if (!ModConfig.NBody) return;   // feature toggle`n                if (Base.planetLoader == null || Base.planetLoader.planets == null) return;
                 var planets = Base.planetLoader.planets;
                 if (planets.Count < 2) return;
 

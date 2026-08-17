@@ -33,7 +33,7 @@ namespace NewPhysicsEngine
 
         static bool Prefix(double velocity, double velocity_Y, double density, float minHeatVelocity, ref float __result)
         {
-            // ---- same preprocessing as the original ----
+            if (!ModConfig.Heating) return true;   // feature toggle: fall through to vanilla`n`n            // ---- same preprocessing as the original ----
             float hvm = Base.worldBase.settings.difficulty.HeatVelocityMultiplier;
             velocity /= hvm;
             velocity_Y /= hvm;
@@ -74,6 +74,7 @@ namespace NewPhysicsEngine
         {
             try
             {
+                if (!ModConfig.Heating) return;   // feature toggle
                 if (location?.planet?.data?.hasAtmospherePhysics == true)
                 {
                     double d = location.planet.data.atmospherePhysics.density;

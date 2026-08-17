@@ -31,9 +31,14 @@ namespace NewPhysicsEngine
         {
             try
             {
+                // feature toggles from config.txt
+                ModConfig.Load(ModFolder);
+                NBodyOrbitPatch.NBodyEnabled = ModConfig.NBody;
+
                 _harmony = new Harmony("com.hakino.newphysicsengine");
                 _harmony.PatchAll(Assembly.GetExecutingAssembly());
                 Debug.Log("[NewPhysicsEngine] Harmony patches applied OK");
+                Debug.Log("[NewPhysicsEngine] Config: nbody=" + ModConfig.NBody + " aero=" + ModConfig.Aero + " heating=" + ModConfig.Heating);
                 Debug.Log("[NewPhysicsEngine] N-body orbit mode: " + (NBodyOrbitPatch.NBodyEnabled ? "ON" : "OFF"));
                 Debug.Log("[NewPhysicsEngine] Aero: Slender airfoil + Mach corrections, lift peak = " +
                           LiftStallPatch.LiftPeakRatio.ToString("F1") + "x base drag");

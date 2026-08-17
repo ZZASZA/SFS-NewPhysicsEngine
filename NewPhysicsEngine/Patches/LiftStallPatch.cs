@@ -35,7 +35,7 @@ namespace NewPhysicsEngine
         {
             try
             {
-                if (CalculateDragForce == null) return;
+                if (!ModConfig.Aero) return;   // feature toggle`n                if (CalculateDragForce == null) return;
                 if (!(__instance is Aero_Rocket aero) || aero.rocket == null || aero.rocket.rb2d == null)
                     return;
 
